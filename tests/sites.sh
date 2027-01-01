@@ -38,7 +38,8 @@ pages_of() { # <name>
     same "$1, $run: UTF-8, and no line end of Windows" "" "$(files "$folder" -not -name '*.png' -not -name '*.ico' | while IFS= read -rd '' file; do if ! iconv -f utf-8 -t utf-8 "$file" > /dev/null 2>&1 || grep -q $'\r' "$file"; then echo "${file#"$folder"}"; fi; done)"
     same "$1, $run: the pages say their language" "" "$(files "$folder" -name '*.htm*' | xargs -0 grep -LE "<html lang=[\"']?$language")"
     same "$1, $run: the page for a wrong address works at any depth" "" "$(grep -oE '(href|src)="[^"]*"' "$folder/404.html" | grep -vE '="(/|#|data:)')"
-    same "$1, $run: no word that gives the server away" "" "$(grep -rliE 'vpn|proxy|xray' "$folder")"
+    # Not in a random key, {{letters 42}}: one in 700 has "vpn" in it by chance. What stands in the template itself was looked at above
+    same "$1, $run: no word that gives the server away" "" "$(files "$folder" | xargs -0 sed -E 's/[A-Za-z0-9]{42,}/KEY/g' | grep -aoiE '.{0,20}(vpn|proxy|xray).{0,20}')"
     text=$(files "$folder" | LC_ALL=C.UTF-8 xargs -0 grep -lP '\p{Cyrillic}')
     if [ "$language" = en ]; then same "$1, $run: no Russian letter" "" "$text"; continue; fi
     same "$1, $run: Russian words only in files for which Caddy names the charset" "" "$(grep -vE '\.(html?|css|js|txt|svg)$' <<< "$text")"

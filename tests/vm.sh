@@ -325,10 +325,12 @@ apart() { # <file of untouched>: without what comes from the test and not from l
 }
 
 settled() { # <port> <file>: "untouched", as soon as nothing else changes the server. What somebody calls for a moment after a start or a login, like systemd-timedated, has folders
-  # in /tmp and leaves with them after 30 seconds without work. So no service may be younger than 40 (but the one of the login itself), and two looks, 5 seconds apart, have to be the same
+  # in /tmp and leaves with them after 30 seconds without work. So no service may be younger than 40 (but the one of the login itself), and two looks, 5 seconds apart, have to be the same.
+  # snapd calls this service again five minutes after its own start, whenever that is: so it has to be quiet, until the next restart
   local _
   booted "$1"
-  vm "$1" 'youngest() { for unit in $(systemctl list-units --type=service --state=running --no-legend --plain | cut -d" " -f1 | grep -v "^user@"); do
+  vm "$1" 'systemctl stop snapd.socket snapd.service 2> /dev/null
+    youngest() { for unit in $(systemctl list-units --type=service --state=running --no-legend --plain | cut -d" " -f1 | grep -v "^user@"); do
       echo $(($(cut -d. -f1 /proc/uptime) - $(systemctl show -P ActiveEnterTimestampMonotonic $unit) / 1000000)); done | sort -n | head -n 1; }
     while [ "$(youngest)" -lt 40 ]; do sleep 2; done'
   untouched "$1" > "$2"

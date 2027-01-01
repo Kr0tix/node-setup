@@ -1,0 +1,10 @@
+# As cloud-init writes it on a server with automatic addresses
+network:
+    ethernets:
+        ens3:
+            dhcp4: true
+            dhcp6: true
+            match:
+                macaddress: 52:54:00:12:34:56
+            set-name: ens3
+    version: 2

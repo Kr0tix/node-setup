@@ -1,0 +1,30 @@
+# Real lines of "apt-get -s upgrade --with-new-pkgs" on the images of vm.sh, 2026-12-30: one of each form that comes up. For update.sh
+== ubuntu-22.04
+Inst libkrb5-3 [1.19.2-2ubuntu0.12] (1.19.2-2ubuntu0.13 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) [libgssapi-krb5-2:amd64 ]
+Inst python3-pkg-resources [59.6.0-1.2ubuntu0.22.04.3] (59.6.0-1.2ubuntu0.22.04.4 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [all])
+Inst curl [7.81.0-1ubuntu1.30] (7.81.0-1ubuntu1.33 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst linux-image-5.15.0-217-generic (5.15.0-217.227 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst linux-image-virtual [5.15.0.208.180] (5.15.0.217.182 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst linux-image-6.18.71-x64v3-xanmod1 (6.18.71-x64v3-xanmod1-0~20261225.g79db182 deb.xanmod.org [amd64])
+== ubuntu-24.04
+Inst login [1:4.13+dfsg1-4ubuntu3.2] (1:4.13+dfsg1-4ubuntu3.4 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst vim-common [2:9.1.0016-1ubuntu7.20] (2:9.1.0016-1ubuntu7.22 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [all]) [vim-tiny:amd64 ]
+Inst linux-image-6.8.0-163-generic (6.8.0-163.163 Ubuntu:24.04/noble-updates [amd64])
+Inst linux-image-virtual [6.8.0-155.155] (6.8.0-163.163 Ubuntu:24.04/noble-updates [amd64]) []
+Inst linux-image-6.18.71-x64v3-xanmod1 (6.18.71-x64v3-xanmod1-0~20261225.g79db182 deb.xanmod.org [amd64])
+Inst linux-xanmod-lts-x64v3 [1] (6.18.71-xanmod1-0 deb.xanmod.org [amd64])
+== ubuntu-26.04
+Inst libperl5.40 [5.40.1-7ubuntu0.5] (5.40.1-7ubuntu0.7 Ubuntu:26.04/resolute-updates, Ubuntu:26.04/resolute-security [amd64]) [perl:amd64 ]
+Inst login.defs [1:4.17.4-2ubuntu3.1] (1:4.17.4-2ubuntu3.2 Ubuntu:26.04/resolute-updates, Ubuntu:26.04/resolute-security [all])
+Inst linux-image-7.0.0-56-generic (7.0.0-56.56 Ubuntu:26.04/resolute-updates [amd64])
+Inst linux-image-virtual [7.0.0-48.48] (7.0.0-56.56 Ubuntu:26.04/resolute-updates [amd64]) []
+== debian-12
+Inst firmware-linux-free (20200122-1 Debian:12.15/oldstable [all])
+Inst libexpat1 [2.5.0-1+deb12u5] (2.5.0-1+deb12u6 Debian-Security:12/oldstable-security [amd64])
+Inst linux-headers-6.18.71-x64v3-xanmod1 (6.18.71-x64v3-xanmod1-0~20261225.g79db182 deb.xanmod.org [amd64])
+Inst linux-image-6.1.0-60-cloud-amd64 (6.1.196-1 Debian-Security:12/oldstable-security [amd64])
+Inst linux-image-cloud-amd64 [6.1.195-1] (6.1.196-1 Debian-Security:12/oldstable-security [amd64])
+== debian-13
+Inst linux-image-6.12.123+deb13-amd64 (6.12.123-1 Debian-Security:13/stable-security [amd64])
+Inst sudo [1.9.16p2-3+deb13u5] (1.9.16p2-3+deb13u9 Debian-Security:13/stable-security [amd64])
+Inst linux-image-amd64 [6.12.122-1] (6.12.123-1 Debian-Security:13/stable-security [amd64])

@@ -1,0 +1,16 @@
+# As a provider writes it on a Debian server with fixed addresses
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback
+
+allow-hotplug eth0
+iface eth0 inet static
+	address 192.0.2.10/24
+	gateway 192.0.2.1
+	dns-nameservers 192.0.2.53
+	up ip route add 198.51.100.0/24 via 192.0.2.254
+
+# the second family
+auto eth1
+iface eth1 inet dhcp

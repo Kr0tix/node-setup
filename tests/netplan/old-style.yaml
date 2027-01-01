@@ -1,0 +1,24 @@
+# gateway4/gateway6, an address with options, a second card, privacy addresses
+network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - 192.0.2.10/32:
+            label: "eth0:1"
+        - 2001:db8:1::10/64:
+            lifetime: 0
+        - "2001:db8:1::11/64"
+      gateway4: 192.0.2.1
+      gateway6: fe80::1
+      ipv6-privacy: true
+      nameservers:
+        addresses:
+          - 2001:db8::53
+    eth1:
+      dhcp4: yes
+      routing-policy:
+        - from: 192.0.2.0/24
+          table: 101
+        - from: 2001:db8:1::/64
+          table: 101

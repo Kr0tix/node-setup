@@ -1,0 +1,12 @@
+# Secrets and backups must never be here; this is only a safety net
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.age
+*.dump
+*.sql
+*.tar
+*.tar.*
+rclone.conf

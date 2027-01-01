@@ -1,0 +1,31 @@
+{
+	admin off
+	persist_config off
+	https_port 9443
+	default_bind 127.0.0.1
+	default_sni {$SITE_DOMAIN}
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+		listener_wrappers {
+			proxy_protocol {
+				allow 127.0.0.1/32
+			}
+			tls
+		}
+	}
+}
+
+http://{$SITE_DOMAIN} {
+	bind 0.0.0.0
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+https://{$SITE_DOMAIN} {
+	encode gzip
+	header {
+		-Server
+		-Via
+	}
+	reverse_proxy 127.0.0.1:3090
+}

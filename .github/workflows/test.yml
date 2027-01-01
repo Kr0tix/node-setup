@@ -1,0 +1,120 @@
+name: test
+
+on:
+  push: # the quick tests and 29 machines, about half an hour. main only gets commits that were green on dev
+    branches: [dev]
+  workflow_dispatch: # "Run workflow" button in the Actions tab, branch dev: all 78 machines, about an hour. Before a commit goes to main
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    # Files, undo, values, Docker's mirrors, menu, update, journal, and the firewall between two test networks. See tests/run.sh
+    name: quick (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: self-steal
+            parts: self-steal-first self-steal-site self-steal-ready self-steal-own self-steal-old self-steal-rest self-steal-page
+          - group: sites
+            parts: sites counters
+          - group: update
+            parts: update update-signs update-real
+          - group: menu
+            parts: menu menu-plain pages
+          - group: rest
+            parts: syntax texts files-plain files-static files-ifupdown files-rest optimization docker journal limits-open limits-rest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install what the tests use
+        run: sudo bash tests/packages.sh tmux nftables netplan.io shellcheck openssh-server iputils-ping
+      - name: Run the tests
+        env:
+          PARTS: ${{ matrix.parts }}
+        run: |
+          set -o pipefail
+          read -ra parts <<< "$PARTS"
+          sudo bash tests/run.sh "$RUNNER_TEMP/results" "${parts[@]}" | tee "$RUNNER_TEMP/result.txt"
+      - name: Result
+        if: always()
+        run: |
+          sudo chmod -R a+rX "$RUNNER_TEMP/results"
+          { echo '```text'; cat "$RUNNER_TEMP/result.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: results-quick-${{ matrix.group }}
+          path: ${{ runner.temp }}/results
+          retention-days: 14
+
+  vm:
+    # Whole servers with real restarts and kernels. The timers run their real 10 minutes. See tests/vm.sh
+    name: ${{ matrix.system }} (${{ matrix.scenario }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, debian-12, debian-13]
+        scenario: >-
+          ${{ fromJSON(github.event_name == 'push' && '["keep", "undo", "update", "check"]'
+          || '["keep", "undo", "goback", "interrupt", "repeat", "nonet", "items", "site", "update", "stuck", "cut", "kernel", "check"]') }}
+        include: >-
+          ${{ fromJSON(github.event_name == 'push' && '[
+          {"system": "ubuntu-24.04", "scenario": "goback"},
+          {"system": "ubuntu-24.04", "scenario": "interrupt"},
+          {"system": "ubuntu-24.04", "scenario": "repeat"},
+          {"system": "ubuntu-24.04", "scenario": "nonet"},
+          {"system": "ubuntu-24.04", "scenario": "items"},
+          {"system": "ubuntu-24.04", "scenario": "site"},
+          {"system": "ubuntu-24.04", "scenario": "stuck"},
+          {"system": "ubuntu-24.04", "scenario": "cut"},
+          {"system": "ubuntu-24.04", "scenario": "kernel"}]'
+          || '[
+          {"system": "debian-12", "scenario": "keep ifupdown"},
+          {"system": "debian-12", "scenario": "undo ifupdown"},
+          {"system": "debian-13", "scenario": "keep ifupdown"},
+          {"system": "debian-13", "scenario": "undo ifupdown"},
+          {"system": "debian-12", "scenario": "check ifupdown"},
+          {"system": "debian-13", "scenario": "check ifupdown"},
+          {"system": "ubuntu-24.04", "scenario": "noipv6"},
+          {"system": "debian-12", "scenario": "noipv6"},
+          {"system": "ubuntu-24.04", "scenario": "blocked"},
+          {"system": "debian-13", "scenario": "blocked"},
+          {"system": "ubuntu-24.04", "scenario": "size 1"},
+          {"system": "ubuntu-24.04", "scenario": "size 6"},
+          {"system": "ubuntu-24.04", "scenario": "size 12"}]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the virtual machine
+        run: |
+          sudo bash tests/packages.sh qemu-system-x86 qemu-utils cloud-image-utils tmux
+          ls -l /dev/kvm && sudo chmod 666 /dev/kvm
+      - name: Run the scenario
+        env:
+          SYSTEM: ${{ matrix.system }}
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -o pipefail
+          read -ra scenario <<< "$SCENARIO"
+          bash tests/vm.sh "$RUNNER_TEMP/results" "$SYSTEM" "${scenario[@]}" | tee "$RUNNER_TEMP/result.txt"
+      - name: Result
+        if: always()
+        run: |
+          { echo '```text'; cat "$RUNNER_TEMP/result.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          shopt -s nullglob
+          for page in "$RUNNER_TEMP"/results/{page,live-check}-*.txt; do echo "=== ${page##*/}"; cat "$page"; done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: results-${{ matrix.system }}-${{ matrix.scenario }}
+          path: ${{ runner.temp }}/results
+          retention-days: 14
